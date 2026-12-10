@@ -1,7 +1,7 @@
 bl_info = {
     "name": "BactaTank Classic",
     "author": "Alub",
-    "version": (2026, 0, 0),
+    "version": (2027, 0, 0),
     "blender": (4, 0, 0),
     "location": "File > Import/Export",
     "description": "BactaTank Classic",
