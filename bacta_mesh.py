@@ -106,19 +106,36 @@ def import_weights(obj, source, data, armature):
 # Export
 
 def export_meshes(objects, path, use_tangents, report):
-    base = os.path.splitext(path)[0]
-    meshes = []
+    folder = os.path.dirname(path)
+    exports = [(obj, collect(obj, use_tangents, report)) for obj in objects]
+    exports = [(obj, meshes) for obj, meshes in exports if meshes]
+    single = len(exports) == 1 and len(exports[0][1]) == 1
+    used = set()
+    count = 0
 
-    for obj in objects:
-        meshes += collect(obj, use_tangents, report)
+    for obj, meshes in exports:
+        for index, mesh in enumerate(meshes):
+            if single:
+                name = os.path.splitext(os.path.basename(path))[0]
+            else:
+                name = unique_name(bpy.path.clean_name(obj.name) if len(meshes) == 1 else f"{bpy.path.clean_name(obj.name)}_{index}", used)
 
-    for index, mesh in enumerate(meshes):
-        name = base if len(meshes) == 1 else f"{base}_{index}"
-        mesh["name"] = os.path.basename(name)
-        helpers.write(f"{name}.bmesh", {"magic": helpers.MESH_MAGIC, "version": helpers.VERSION, "mesh": mesh})
+            mesh["name"] = name
+            helpers.write(os.path.join(folder, f"{name}.bmesh"), {"magic": helpers.MESH_MAGIC, "version": helpers.VERSION, "mesh": mesh})
+            count += 1
 
-    return len(meshes)
+    return count
 
+def unique_name(name, used):
+    result = name
+    index = 1
+
+    while result.lower() in used:
+        result = f"{name}_{index}"
+        index += 1
+
+    used.add(result.lower())
+    return result
 
 def collect(obj, use_tangents, report):
     mesh = obj.data
