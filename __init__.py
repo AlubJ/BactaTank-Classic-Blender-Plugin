@@ -110,7 +110,7 @@ class EXPORT_OT_bacta_mesh(BactaOperator, Operator, ExportHelper):
     filter_glob: StringProperty(default="*.bmesh", options={'HIDDEN'})
 
     selected_only: BoolProperty(name="Selected Only", description="Only export selected objects", default=True)
-    use_tangents: BoolProperty(name="Tangents", description="Write tangents and binormals", default=True)
+    #use_tangents: BoolProperty(name="Tangents", description="Write tangents and binormals", default=True)
 
     def run(self, context):
         source = context.selected_objects if self.selected_only else context.visible_objects
@@ -119,7 +119,7 @@ class EXPORT_OT_bacta_mesh(BactaOperator, Operator, ExportHelper):
         if not objects:
             raise bacta_helpers.BactaError("There are no meshes to export.")
 
-        count = bacta_mesh.export_meshes(objects, self.filepath, self.use_tangents, self.report)
+        count = bacta_mesh.export_meshes(objects, self.filepath, True, self.report)
         return f"Exported {count} mesh files."
 
 
